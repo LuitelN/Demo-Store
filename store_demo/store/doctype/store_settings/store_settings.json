@@ -1,0 +1,57 @@
+{
+ "actions": [],
+ "creation": "2024-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["esewa_merchant_id", "esewa_secret_key", "esewa_success_url", "esewa_failed_url", "esewa_sandbox"],
+ "fields": [
+  {
+   "fieldname": "esewa_merchant_id",
+   "fieldtype": "Data",
+   "label": "eSewa Merchant ID"
+  },
+  {
+   "fieldname": "esewa_secret_key",
+   "fieldtype": "Password",
+   "label": "eSewa Secret Key"
+  },
+  {
+   "fieldname": "esewa_success_url",
+   "fieldtype": "Data",
+   "label": "eSewa Success URL"
+  },
+  {
+   "fieldname": "esewa_failed_url",
+   "fieldtype": "Data",
+   "label": "eSewa Failed URL"
+  },
+  {
+   "fieldname": "esewa_sandbox",
+   "fieldtype": "Check",
+   "label": "eSewa Sandbox"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2024-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Store",
+ "name": "Store Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

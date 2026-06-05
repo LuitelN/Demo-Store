@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Payment Failed</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #fff0f0;
+        }
+        .card {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .crossmark { font-size: 64px; }
+        h1 { color: #dc3545; }
+        p { color: #555; }
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 24px;
+            background-color: #dc3545;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="crossmark">❌</div>
+        <h1>Payment Failed!</h1>
+        <p>Something went wrong. Please try again.</p>
+        <a href="/store">Back to Store</a>
+    </div>
+</body>
+</html>

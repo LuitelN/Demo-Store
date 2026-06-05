@@ -1,0 +1,30 @@
+<h2>Demo Store</h2>
+<p>Price: NPR 100</p>
+
+<button id="buy-btn" style="padding: 10px 20px; background-color: green; color: white; border: none; cursor: pointer; font-size: 16px;">
+    Buy with eSewa
+</button>
+
+<script>
+document.getElementById("buy-btn").addEventListener("click", function () {
+    fetch("/api/method/store_demo.api.initiate_payment?product_name=Demo+Product&amount=100")
+        .then(res => res.json())
+        .then(r => {
+            let data = r.message;
+            if (!data) { alert("Payment init failed"); return; }
+            let form = document.createElement("form");
+            form.method = "POST";
+            form.action = data.url;
+            for (let key in data.params) {
+                let input = document.createElement("input");
+                input.type = "hidden";
+                input.name = key;
+                input.value = data.params[key];
+                form.appendChild(input);
+            }
+            document.body.appendChild(form);
+            form.submit();
+        })
+        .catch(err => alert("Error: " + err.message));
+});
+</script>
