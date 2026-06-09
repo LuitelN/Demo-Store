@@ -37,7 +37,16 @@
     <div class="card">
         <div class="checkmark">✅</div>
         <h1>Payment Successful!</h1>
-        <p>Your order has been placed successfully.</p>
+        {% if order %}
+            <p class="amount">NPR {{ order.total_amount | int }}</p>
+            <p class="detail">Order ID: <b>{{ order.name }}</b></p>
+            <p class="detail">Status: <span class="status">{{ order.status }}</span></p>
+            {% if order.gateway_reference %}
+                <p class="detail">eSewa Ref: <b>{{ order.gateway_reference }}</b></p>
+            {% endif %}
+        {% else %}
+            <p class="detail">Your payment has been processed successfully.</p>
+        {% endif %}
         <a href="/store">Back to Store</a>
     </div>
 </body>

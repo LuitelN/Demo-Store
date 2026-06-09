@@ -1,15 +1,21 @@
 {
  "actions": [],
- "creation": "2024-01-01 00:00:00.000000",
+ "creation": "2024-01-01 00:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
- "field_order": ["order_id", "total_amount", "status", "transaction_id", "gateway_reference"],
+ "field_order": [
+  "order_id",
+  "total_amount",
+  "status",
+  "transaction_id",
+  "gateway_reference",
+  "items"
+ ],
  "fields": [
   {
    "fieldname": "order_id",
    "fieldtype": "Data",
-   "label": "Order ID",
-   "reqd": 1
+   "label": "Order ID"
   },
   {
    "fieldname": "total_amount",
@@ -31,12 +37,17 @@
    "fieldname": "gateway_reference",
    "fieldtype": "Data",
    "label": "Gateway Reference"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Order Item"
   }
  ],
- "issingle": 0,
  "links": [],
- "modified": "2024-01-01 00:00:00.000000",
- "modified_by": "Administrator",
+ "modified": "2026-06-09 13:20:39.357292",
+ "modified_by": "luitel.niranjan@gmail.com",
  "module": "Store",
  "name": "Order",
  "owner": "Administrator",
@@ -54,6 +65,8 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
- "sort_order": "DESC"
+ "sort_order": "DESC",
+ "states": []
 }

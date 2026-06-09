@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cart</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; }
+
+        nav {
+            background: #2c3e50;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav h1 { color: white; font-size: 20px; }
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back-btn:hover { text-decoration: underline; }
+
+        .container { max-width: 700px; margin: 32px auto; padding: 0 16px; }
+        h2 { margin-bottom: 24px; color: #2c3e50; }
+
+        .cart-item {
+            background: white;
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .item-name { font-weight: bold; color: #2c3e50; }
+        .item-price { color: #27ae60; font-size: 15px; }
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .summary {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-top: 24px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            color: #555;
+        }
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 18px;
+            color: #2c3e50;
+            border-top: 1px solid #eee;
+            padding-top: 12px;
+            margin-top: 8px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 14px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 16px;
+        }
+        .checkout-btn:hover { background: #219a52; }
+        .checkout-btn:disabled { background: #aaa; cursor: not-allowed; }
+
+        .empty {
+            text-align: center;
+            color: #999;
+            padding: 60px 0;
+        }
+        .empty a {
+            display: inline-block;
+            margin-top: 16px;
+            color: #27ae60;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h1>🛒 Your Cart</h1>
+    <a href="/store" class="back-btn">← Back to Store</a>
+</nav>
+
+<div class="container">
+    <div id="cart-container"></div>
+</div>
+
+<script>
+    let cart = JSON.parse(localStorage.getItem("cart") || "[]");
+
+    function saveCart() {
+        localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    function removeItem(name) {
+        cart = cart.filter(i => i.name !== name);
+        saveCart();
+        render();
+    }
+
+    function getTotal() {
+        return cart.reduce((sum, i) => sum + i.price, 0);
+    }
+
+    function render() {
+        const container = document.getElementById("cart-container");
+
+        if (cart.length === 0) {
+            container.innerHTML = `
+                <div class="empty">
+                    <p>Your cart is empty!</p>
+                    <a href="/store">← Continue Shopping</a>
+                </div>`;
+            return;
+        }
+
+        const itemsHTML = cart.map(item => `
+            <div class="cart-item">
+                <div>
+                    <div class="item-name">${item.item_name}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <div class="item-price">NPR ${item.price.toLocaleString()}</div>
+                    <button class="remove-btn" onclick="removeItem('${item.name}')">✕</button>
+                </div>
+            </div>
+        `).join("");
+
+        const total = getTotal();
+
+        const summaryHTML = `
+            <div class="summary">
+                <div class="summary-total">
+                    <span>Total</span>
+                    <span>NPR ${total.toLocaleString()}</span>
+                </div>
+                <button class="checkout-btn" onclick="checkout()">
+                    Pay with eSewa
+                </button>
+                <p style="text-align:center; color:#e67e22; font-size:13px; margin-top:10px;">
+                    Warning: Sandbox environment. Do not use real money or actual eSewa credentials.
+                </p>
+            </div>`;
+
+        container.innerHTML = `
+            <h2>Your Items</h2>
+            ${itemsHTML}
+            ${summaryHTML}`;
+    }
+
+    function checkout() {
+        const total = getTotal();
+        const itemNames = cart.map(i => i.item_name).join(", ");
+        const itemsJSON = encodeURIComponent(JSON.stringify(cart));
+
+        fetch(`/api/method/store_demo.api.initiate_payment?product_name=${encodeURIComponent(itemNames)}&amount=${total}&items=${itemsJSON}`)
+            .then(res => res.json())
+            .then(r => {
+                const data = r.message;
+                if (!data) { alert("Payment init failed"); return; }
+
+                localStorage.removeItem("cart");
+
+                const form = document.createElement("form");
+                form.method = "POST";
+                form.action = data.url;
+                for (let key in data.params) {
+                    const input = document.createElement("input");
+                    input.type = "hidden";
+                    input.name = key;
+                    input.value = data.params[key];
+                    form.appendChild(input);
+                }
+                document.body.appendChild(form);
+                form.submit();
+            })
+            .catch(err => alert("Error: " + err.message));
+    }

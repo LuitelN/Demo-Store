@@ -1,0 +1,12 @@
+{% macro order_card(order) %}
+<div style="background:white; border-radius:10px; padding:16px; margin-bottom:12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+    <div style="display:flex; justify-content:space-between;">
+        <b>{{ order.name }}</b>
+        <span style="color: {% if order.status == 'Paid' %}#27ae60{% elif order.status == 'Pending' %}#e67e22{% else %}#e74c3c{% endif %}">
+            {{ order.status }}
+        </span>
+    </div>
+    <p style="color:#555; margin-top:8px;">NPR {{ order.total_amount | int }}</p>
+    <p style="color:#999; font-size:12px;">{{ order.creation | date("d MMM Y") }}</p>
+</div>
+{% endmacro %}

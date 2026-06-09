@@ -1,9 +1,17 @@
 {
  "actions": [],
- "creation": "2024-01-01 00:00:00.000000",
+ "creation": "2024-01-01 00:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
- "field_order": ["esewa_merchant_id", "esewa_secret_key", "esewa_success_url", "esewa_failed_url", "esewa_sandbox"],
+ "field_order": [
+  "esewa_merchant_id",
+  "esewa_secret_key",
+  "esewa_success_url",
+  "esewa_failed_url",
+  "esewa_sandbox",
+  "esewa_verification_url",
+  "esewa_payment_url"
+ ],
  "fields": [
   {
    "fieldname": "esewa_merchant_id",
@@ -26,15 +34,26 @@
    "label": "eSewa Failed URL"
   },
   {
+   "default": "0",
    "fieldname": "esewa_sandbox",
    "fieldtype": "Check",
    "label": "eSewa Sandbox"
+  },
+  {
+   "fieldname": "esewa_verification_url",
+   "fieldtype": "Data",
+   "label": "eSewa Verification URL"
+  },
+  {
+   "fieldname": "esewa_payment_url",
+   "fieldtype": "Data",
+   "label": "eSewa Payment URL"
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2024-01-01 00:00:00.000000",
- "modified_by": "Administrator",
+ "modified": "2026-06-09 09:22:11.037282",
+ "modified_by": "luitel.niranjan@gmail.com",
  "module": "Store",
  "name": "Store Settings",
  "owner": "Administrator",
@@ -43,15 +62,15 @@
    "create": 1,
    "delete": 1,
    "email": 1,
-   "export": 1,
    "print": 1,
    "read": 1,
-   "report": 1,
    "role": "System Manager",
    "share": 1,
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
- "sort_order": "DESC"
+ "sort_order": "DESC",
+ "states": []
 }

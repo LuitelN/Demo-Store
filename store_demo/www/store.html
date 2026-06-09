@@ -1,30 +1,157 @@
-<h2>Demo Store</h2>
-<p>Price: NPR 100</p>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Store</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; }
+        
+        nav {
+            background: #2c3e50;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav h1 { color: white; font-size: 20px; }
+        .cart-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+        }
+        .cart-btn:hover { background: #219a52; }
 
-<button id="buy-btn" style="padding: 10px 20px; background-color: green; color: white; border: none; cursor: pointer; font-size: 16px;">
-    Buy with eSewa
-</button>
+        .container { max-width: 1100px; margin: 32px auto; padding: 0 16px; }
+        h2 { margin-bottom: 24px; color: #2c3e50; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 24px;
+        }
+
+        .item-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .item-card:hover { transform: translateY(-4px); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
+        .item-card.selected { border: 2px solid #27ae60; }
+
+        .item-image {
+            width: 100%;
+            height: 160px;
+            background: #dfe6e9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #b2bec3;
+            font-size: 48px;
+        }
+        .item-image img { width: 100%; height: 100%; object-fit: cover; }
+
+        .item-info { padding: 12px; }
+        .item-name { font-weight: bold; font-size: 15px; color: #2c3e50; margin-bottom: 4px; }
+        .item-price { color: #27ae60; font-size: 14px; }
+
+        .add-btn {
+            width: 100%;
+            padding: 8px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 8px;
+            border-radius: 4px;
+        }
+        .add-btn:hover { background: #34495e; }
+        .add-btn.added { background: #27ae60; }
+
+        .empty { text-align: center; color: #999; padding: 40px; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h1>🛍️ Store</h1>{{frappe.session.user}}
+    <a href="/cart" class="cart-btn">🛒 Cart (<span id="cart-count">0</span>)</a>
+</nav>
+
+<div class="container">
+    <h2>Our Products</h2>
+    <div class="grid" id="item-grid">
+        <div class="empty">Loading items...</div>
+    </div>
+</div>
 
 <script>
-document.getElementById("buy-btn").addEventListener("click", function () {
-    fetch("/api/method/store_demo.api.initiate_payment?product_name=Demo+Product&amount=100")
+    const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+
+    function updateCartCount() {
+        document.getElementById("cart-count").textContent = cart.length;
+    }
+
+    function isInCart(name) {
+        return cart.some(i => i.name === name);
+    }
+
+    function toggleCart(item, btn) {
+        const idx = cart.findIndex(i => i.name === item.name);
+        if (idx === -1) {
+            cart.push(item);
+            btn.textContent = "✓ Added";
+            btn.classList.add("added");
+        } else {
+            cart.splice(idx, 1);
+            btn.textContent = "Add to Cart";
+            btn.classList.remove("added");
+        }
+        localStorage.setItem("cart", JSON.stringify(cart));
+        updateCartCount();
+    }
+
+    function renderItems(items) {
+        const grid = document.getElementById("item-grid");
+        if (!items.length) {
+            grid.innerHTML = '<div class="empty">No items available</div>';
+            return;
+        }
+        grid.innerHTML = items.map(item => `
+            <div class="item-card" id="card-${item.name}">
+                <div class="item-image">
+                    ${item.image ? `<img src="${item.image}" alt="${item.item_name}">` : "🛍️"}
+                </div>
+                <div class="item-info">
+                    <div class="item-name">${item.item_name}</div>
+                    <div class="item-price">NPR ${item.price.toLocaleString()}</div>
+                    <button class="add-btn ${isInCart(item.name) ? 'added' : ''}"
+                        id="btn-${item.name}"
+                        onclick="toggleCart({name: '${item.name}', item_name: '${item.item_name}', price: ${item.price}}, this)">
+                        ${isInCart(item.name) ? "✓ Added" : "Add to Cart"}
+                    </button>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    fetch("/api/method/store_demo.api.get_items")
         .then(res => res.json())
-        .then(r => {
-            let data = r.message;
-            if (!data) { alert("Payment init failed"); return; }
-            let form = document.createElement("form");
-            form.method = "POST";
-            form.action = data.url;
-            for (let key in data.params) {
-                let input = document.createElement("input");
-                input.type = "hidden";
-                input.name = key;
-                input.value = data.params[key];
-                form.appendChild(input);
-            }
-            document.body.appendChild(form);
-            form.submit();
-        })
-        .catch(err => alert("Error: " + err.message));
-});
+        .then(r => renderItems(r.message || []))
+        .catch(() => {
+            document.getElementById("item-grid").innerHTML = '<div class="empty">Failed to load items</div>';
+        });
+
+    updateCartCount();
 </script>
+
+</body>
+</html>

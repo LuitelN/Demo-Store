@@ -26,7 +26,7 @@ app_license = "mit"
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/store_demo/css/store_demo.css"
-# app_include_js = "/assets/store_demo/js/store_demo.js"
+app_include_js = "/assets/store_demo/js/global.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/store_demo/css/store_demo.css"
@@ -43,6 +43,10 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
+doctype_js = {
+    "Store Item": "public/js/store_item.js",
+    "Order": "public/js/order.js"
+}
 # doctype_js = {"doctype" : "public/js/doctype.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -148,23 +152,28 @@ app_license = "mit"
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"store_demo.tasks.all"
-# 	],
-# 	"daily": [
-# 		"store_demo.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"store_demo.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"store_demo.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"store_demo.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+    "cron": {
+        "* * * * *": [
+            "store_demo.tasks.test"
+        ]
+    },
+	# "all": [
+	# 	"store_demo.tasks.all"
+	# ],
+	# "daily": [
+	# 	"store_demo.tasks.daily"
+	# ],
+	# "hourly": [
+	# 	"store_demo.tasks.hourly"
+	# ],
+	# "weekly": [
+	# 	"store_demo.tasks.weekly"
+	# ],
+	# "monthly": [
+	# 	"store_demo.tasks.monthly"
+	# ],
+}
 
 # Testing
 # -------
